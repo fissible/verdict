@@ -4,6 +4,17 @@ All notable changes to Verdict will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A failing Verdict tool ends the run again under laravel/ai v1.4.0+ (#570).** laravel/ai #1191
+  recovers a tool's exception into a failed tool result the model reads (`The tool call failed:
+  <message>`) and continues the run. For a Verdict tool that put the raw boundary exception into model
+  context and let the model retry a call that may already have executed. Verdict now rethrows from a
+  `ToolFailed` listener, so the run ends with the original exception and the model never sees it. This
+  holds through sub-agents. Tools that are not Verdict's keep upstream's recovery. Below laravel/ai
+  v1.4.0, upstream's `AgentTool` turns a sub-agent's failure into `Agent failed: <message>` without an
+  event Verdict can intercept.
+
 ## [0.18.0] - 2026-10-01
 
 > Post-v0.17.0 hardening and attack-pack coverage. The ADR 0039 replay-guard surface that went
