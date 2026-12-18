@@ -450,12 +450,15 @@ it('reports the failing tool own id when it throws after a nested generation', f
         'outer done',
     ]));
 
-    // Measured difference from the sub-agent case above: a tool that throws at the top level of a
-    // run propagates out of prompt(), because nothing between it and the caller absorbs it — where a
-    // tool that throws *inside* a sub-agent is absorbed and reported as that sub-agent's tool result.
-    // Either way the failure event fires first, which is all this test is about.
-    expect(fn () => (new DelegatingThenFailingAgent)->prompt('go'))
-        ->toThrow(RuntimeException::class, 'failed after delegating');
+    // Whether a top-level tool's exception escapes prompt() is upstream's choice, and it changed:
+    // before laravel/ai v1.4.0 it propagated; from v1.4.0 (#1191) the run recovers it into a failed
+    // tool result and continues to 'outer done'. This plain tool is not Verdict's, so Verdict does
+    // not intervene (#570). Either way the failure event fires first, which is all this test is about.
+    try {
+        (new DelegatingThenFailingAgent)->prompt('go');
+    } catch (RuntimeException $exception) {
+        expect($exception->getMessage())->toBe('failed after delegating');
+    }
 
     expect(CorrelationProbe::events())->toBe([
         'InvokingTool', 'handle', 'InvokingTool', 'handle', 'ToolInvoked', 'ToolFailed',
