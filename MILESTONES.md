@@ -886,6 +886,7 @@ so v0.18.0 could tag with the hardening arc complete:
 | [#469](https://github.com/fissible/verdict/issues/469) `ReviewStatusView` provenance projection | S + S | A reviewer-surface feature (ADR 0026 states), not a correctness defect; carried from v0.17.0. |
 | [#497](https://github.com/fissible/verdict/issues/497) Two-phase release so the compat matrix gates the tagged commit | ~M | Release tooling; does not block a correctness release. |
 | [#528](https://github.com/fissible/verdict/issues/528) Refusal evidence anchors on a keyless digest even under keyed mode | ~M | The tradeoff is opt-in, prunable, and documented in `docs/limitations.md`; a refinement (re-anchor on the active keyed HMAC), not a regression. |
+| [#570](https://github.com/fissible/verdict/issues/570) End the run when a Verdict tool fails under laravel/ai ≥1.4 tool-failure recovery | S | **Not deferred — added 2026-12-18.** laravel/ai #1191 (v1.4.0) recovers tool exceptions into model-visible results; a correctness/disclosure fix for adopters on 1.4+, and a v0.18.1 patch candidate. |
 
 **#475's scope was corrected in triage, and the correction is load-bearing.** The issue's example —
 "repeated small refunds under a cap" — implies summing amounts. The shipped limiter does not: a
