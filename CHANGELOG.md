@@ -11,9 +11,14 @@ All notable changes to Verdict will be documented in this file.
   <message>`) and continues the run. For a Verdict tool that put the raw boundary exception into model
   context and let the model retry a call that may already have executed. Verdict now rethrows from a
   `ToolFailed` listener, so the run ends with the original exception and the model never sees it. This
-  holds through sub-agents. Tools that are not Verdict's keep upstream's recovery. Below laravel/ai
-  v1.4.0, upstream's `AgentTool` turns a sub-agent's failure into `Agent failed: <message>` without an
-  event Verdict can intercept.
+  holds through sub-agents. Tools that are not Verdict's keep upstream's recovery.
+
+### Changed
+
+- **Requires `laravel/ai: ^1.4.1` (was `^1.0`) (#570).** Before 1.4.1, upstream's `AgentTool` turned a
+  sub-agent's failure into `Agent failed: <message>` for the parent model, with no event Verdict could
+  intercept, so the run halt could not hold through sub-agents. Upgrading laravel/ai within 1.x is the
+  only action needed.
 
 ## [0.18.0] - 2026-10-01
 

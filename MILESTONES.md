@@ -1084,8 +1084,9 @@ See [`docs/laravel-ai-compatibility.md`](docs/laravel-ai-compatibility.md) for t
 Verdict's `src/` actually depends on in Laravel AI's surface, classified by how likely each dependency is
 to change without warning, and which tests would catch it (#18).
 
-Verdict pins `laravel/ai: ^1.0` as of **v0.17.0 (#493/#494)** — `0.x` is dropped. In Composer's caret
-semantics that is `>=1.0.0 <2.0.0`. (Earlier lines in this doc that reference `^0.11` / `0.10.x` are the
+Verdict pins `laravel/ai: ^1.4.1` as of **#570** (raised from `^1.0`, which shipped in v0.17.0 via #493/#494 and
+dropped `0.x`). In Composer's caret semantics that is `>=1.4.1 <2.0.0`; 1.4.1 is the first release that
+reports a sub-agent's tool failure as `ToolFailed`, which the Verdict run halt depends on. (Earlier lines in this doc that reference `^0.11` / `0.10.x` are the
 historical record of the 0.9.0–0.16.0 window, not the current constraint.) The `0.x-dev` canary and
 dependency-watch bullets below still describe the 0.x era; they need a 1.x refresh (update
 `.github/workflows/laravel-ai-canary.yml` to track `1.x-dev`) — flagged, not yet done.

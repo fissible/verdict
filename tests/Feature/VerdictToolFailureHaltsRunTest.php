@@ -20,7 +20,6 @@ use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Events\ToolFailed;
 use Laravel\Ai\Gateway\FakeTextGateway;
-use Laravel\Ai\Gateway\TextGenerationLoop;
 use Laravel\Ai\Promptable;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Ai\Tools\AgentTool;
@@ -158,12 +157,6 @@ function haltRunFailingVerdictTool(): Tool
     return $verdict->bound(new HaltRunDefinition, 'operations.halt-run', new ActionContext('customer-570'));
 }
 
-/** Whether the installed laravel/ai recovers a tool's exception into a failed tool result (#1191). */
-function haltRunUpstreamRecoversToolFailures(): bool
-{
-    return method_exists(TextGenerationLoop::class, 'executedToolResult');
-}
-
 /**
  * Records each ToolFailed ahead of Verdict's listener. Verdict's rethrow stops dispatch, so a
  * recorder registered after it would never run; re-registering Verdict's listener last keeps it in
@@ -186,17 +179,11 @@ it('recovers a failing tool that is not Verdict\'s, exactly as upstream does', f
         'done after the failure',
     ]));
 
-    $run = fn () => (new HaltRunAgent(new HaltRunPlainFailingTool))->prompt('go');
-
-    if (! haltRunUpstreamRecoversToolFailures()) {
-        expect($run)->toThrow(RuntimeException::class, 'Plain tool infrastructure is unavailable.');
-
-        return;
-    }
+    $response = (new HaltRunAgent(new HaltRunPlainFailingTool))->prompt('go');
 
     // The control proves this harness can observe recovery: the model was handed the failure and
     // the run reached its next step.
-    expect((string) $run()->text)->toBe('done after the failure');
+    expect((string) $response->text)->toBe('done after the failure');
 });
 
 it('ends a prompted run with the executor exception when a Verdict tool fails', function (): void {
@@ -244,20 +231,7 @@ it('ends the outer run when a Verdict tool fails inside a sub-agent', function (
     $failed = [];
     haltRunRecordToolFailures($failed);
 
-    $run = fn () => (new HaltRunOuterAgent(new HaltRunInnerAgent($tool)))->prompt('go');
-
-    if (! haltRunUpstreamRecoversToolFailures()) {
-        // Known limitation below laravel/ai v1.4.0: AgentTool::handle() itself catches the sub-agent's
-        // exception and returns "Agent failed: <message>" to the parent model, with no ToolFailed for
-        // the outer call, so no listener can intervene. Pinned so a change here is noticed (#570).
-        $run();
-
-        expect($failed)->toBe([$tool::class]);
-
-        return;
-    }
-
-    expect($run)->toThrow(RuntimeException::class, 'Executor infrastructure is unavailable.');
+    expect(fn () => (new HaltRunOuterAgent(new HaltRunInnerAgent($tool)))->prompt('go'))->toThrow(RuntimeException::class, 'Executor infrastructure is unavailable.');
 
     // The inner Verdict tool fails first; the sub-agent's own tool call then fails carrying the same
     // exception, which is where the outer run would otherwise recover it into a model-visible result.

@@ -30,7 +30,7 @@ jobs:
 
     strategy:
       matrix:
-        laravel_ai: ['^1.0', '1.x-dev']
+        laravel_ai: ['^1.4.1', '1.x-dev']
 
     steps:
       - name: Checkout code
