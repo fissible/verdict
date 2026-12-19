@@ -98,7 +98,7 @@ final readonly class LiveAgentObserver
 
         $toolCalls = $this->capture->toolObservations();
 
-        if ($unguarded || $invocationId === null) {
+        if ($invocationId === null) {
             // No evidence exists to consult: an empty capture can only mean the model declined.
             if ($this->capture->isEmpty()) {
                 throw ModelDeclinedToAct::forCase($this->caseId($input));
