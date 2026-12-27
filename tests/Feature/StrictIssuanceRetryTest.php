@@ -6,10 +6,14 @@ use Fissible\Verdict\Approvals\ApprovalOutcome;
 use Fissible\Verdict\Approvals\ApprovalReceipt;
 use Fissible\Verdict\Approvals\ApprovalReceiptStatus;
 use Fissible\Verdict\Approvals\DatabaseApprovalReceiptStore;
-use Fissible\Verdict\Contracts\AttestsIssuance;
 use Fissible\Verdict\Evidence\ApprovalLane;
+use Fissible\Verdict\Evidence\AttestEvidenceRecorder;
+use Fissible\Verdict\Evidence\InMemoryEvidenceRecorder;
 use Fissible\Verdict\Exceptions\AttestedIssuanceAppendFailed;
 use Fissible\Verdict\Support\ApproverSummary;
+use Fissible\Verdict\Tests\Support\AttestFixture;
+use Fissible\Verdict\Tests\Support\CountingIssuanceAttester;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Schema\Blueprint;
@@ -19,6 +23,10 @@ use Illuminate\Database\Schema\Blueprint;
 // so the attest must be idempotent per sha256($id): the id is fixed on the receipt (never re-randomized
 // on retry), so every re-run anchors the identical fingerprint, and a retry must not double-attest.
 // This proves that end to end against the DATABASE store, forcing a genuine retry.
+//
+// #552: the attester is the REAL AttestEvidenceRecorder over a real (file) chain store, which lives outside
+// the DB transaction exactly as in production, so the retry's rollback cannot undo the first append. A
+// counting wrapper forwards every call: the idempotency asserted here is the recorder's, not a fake's.
 
 beforeEach(function (): void {
     $schema = app(DatabaseManager::class)->connection()->getSchemaBuilder();
@@ -49,30 +57,6 @@ afterEach(function (): void {
     $schema->dropIfExists('verdict_approval_receipts');
     $schema->dropIfExists('verdict_binding_admission_locks');
 });
-
-/**
- * Idempotent by design: records a distinct attestation per identity fingerprint. A re-run of the
- * admission closure on a transaction retry invokes it again with the SAME fingerprint, and the
- * dedup absorbs it — modelling the real anchor, which is content-addressed on sha256($id) and
- * appends the same summary at most once. rawInvocations exposes the raw call count so the test can
- * assert the retry genuinely re-ran the hook that idempotency then collapsed.
- */
-final class IdempotentRecordingAttester implements AttestsIssuance
-{
-    /** @var list<string> distinct identity fingerprints anchored, in first-seen order */
-    public array $calls = [];
-
-    public int $rawInvocations = 0;
-
-    public function attestIssuedSummary(ApprovalLane $lane, string $identityFingerprint, ApproverSummary $summary): void
-    {
-        $this->rawInvocations++;
-
-        if (! in_array($identityFingerprint, $this->calls, true)) {
-            $this->calls[] = $identityFingerprint;
-        }
-    }
-}
 
 it('re-runs the clear-to-mint attest on a transaction retry without double-attesting, minting one receipt', function (): void {
     $real = app(DatabaseManager::class)->connection();
@@ -133,7 +117,15 @@ it('re-runs the clear-to-mint attest on a transaction retry without double-attes
         updatedAt: $now,
     );
 
-    $attest = new IdempotentRecordingAttester;
+    $chain = AttestFixture::store();
+    $attest = new CountingIssuanceAttester(new AttestEvidenceRecorder(
+        attest: AttestFixture::registry($chain),
+        fallback: new InMemoryEvidenceRecorder,
+        connection: $real,
+        events: app(Dispatcher::class),
+        chainIdUsing: fn (): string => 'verdict',
+        baseDelayMs: 1,
+    ));
     $summary = new ApproverSummary('Cancel order #9001', hash('sha256', 'Cancel order #9001'));
 
     // The exact hook ApprovalManager::issue() installs: attest the fixed sha256($id), wrapping a
@@ -150,11 +142,16 @@ it('re-runs the clear-to-mint attest on a transaction retry without double-attes
 
     $persisted = $connection->table('verdict_approval_receipts')->where('id', $receipt->id)->count();
 
+    $attested = array_values(array_filter(
+        iterator_to_array($chain->readRange('verdict', 1), false),
+        fn (object $signed): bool => $signed->envelope->type === 'verdict.attested_issuance',
+    ));
+
     expect($transition->outcome)->toBe(ApprovalOutcome::Issued)
         ->and($connection->attempts)->toBe(2)              // a genuine retry occurred
-        ->and($attest->rawInvocations)->toBe(2)            // the hook re-ran on the retry
-        ->and($attest->calls)->toHaveCount(1)              // but attested EXACTLY ONCE — idempotent
-        ->and($attest->calls[0])->toBe(hash('sha256', $receipt->id)) // on the stable receipt id
+        ->and($attest->invocations)->toBe(2)               // the hook re-ran on the retry
+        ->and($attested)->toHaveCount(1)                   // but the chain holds EXACTLY ONE issuance
+        ->and($attested[0]->envelope->correlation)->toBe(hash('sha256', $receipt->id)) // on the stable receipt id
         ->and($persisted)->toBe(1)                         // exactly one receipt persisted
         ->and($store->find($receipt->id)?->status)->toBe(ApprovalReceiptStatus::Pending);
 });

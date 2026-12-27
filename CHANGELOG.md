@@ -4,6 +4,15 @@ All notable changes to Verdict will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **`AttestsIssuance` now states that it must be idempotent (#552).** The contract's docblock requires a
+  repeat call for an identity fingerprint that is already anchored to succeed without appending again.
+  Verdict re-runs the issuance hook on every transaction retry, and the anchor sits outside that
+  transaction. The bundled `AttestEvidenceRecorder` already behaves this way (#535). A third-party
+  attester that appends on every call would anchor one issuance twice. The strict-issuance retry tests
+  now drive the real recorder against a real chain store instead of self-deduplicating fakes.
+
 ## [0.18.1] - 2026-12-26
 
 ### Fixed
