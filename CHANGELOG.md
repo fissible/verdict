@@ -4,6 +4,8 @@ All notable changes to Verdict will be documented in this file.
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-26
+
 ### Fixed
 
 - **A failing Verdict tool ends the run again under laravel/ai v1.4.0+ (#570).** laravel/ai #1191
@@ -2294,7 +2296,8 @@ All notable changes to Verdict will be documented in this file.
   command registration in a clean Laravel consumer CI job.
 - Add Fissible-standard version, changelog, tag, and GitHub release tooling.
 
-[Unreleased]: https://github.com/fissible/verdict/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/fissible/verdict/compare/v0.18.1...HEAD
+[0.18.1]: https://github.com/fissible/verdict/compare/v0.18.0...v0.18.1
 [0.18.0]: https://github.com/fissible/verdict/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/fissible/verdict/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/fissible/verdict/compare/v0.15.0...v0.16.0
