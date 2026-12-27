@@ -63,14 +63,16 @@ const LARAVEL_AI_EXCEPTIONS = [
         'fqcns' => ['Laravel\Ai\Contracts\Tool' => 2],
         'codeUses' => [],
     ],
-    // A composition root's job is to know both sides: three event classes it registers listeners for.
+    // A composition root's job is to know both sides: four event classes it registers listeners for.
+    // ToolFailed (#570) is how Verdict ends a run upstream would otherwise recover from (laravel/ai #1191).
     'src/VerdictServiceProvider.php' => [
         'fqcns' => [
             'Laravel\Ai\Events\PromptingAgent' => 1,
             'Laravel\Ai\Events\StreamingAgent' => 1,
+            'Laravel\Ai\Events\ToolFailed' => 1,
             'Laravel\Ai\Events\ToolInvoked' => 1,
         ],
-        'codeUses' => ['PromptingAgent' => 1, 'StreamingAgent' => 1, 'ToolInvoked' => 1],
+        'codeUses' => ['PromptingAgent' => 1, 'StreamingAgent' => 1, 'ToolFailed' => 1, 'ToolInvoked' => 1],
     ],
 ];
 
@@ -276,6 +278,8 @@ const KERNEL_ADAPTER_IMPORTS = [
     'src/Facades/Verdict.php' => ['BoundTool', 'GuardedTool'],
     // The composition root wires the adapter's own services; that is its job.
     'src/VerdictServiceProvider.php' => [
+        // Registered for ToolFailed so a failing Verdict tool ends the run rather than being recovered (#570).
+        'HaltRunOnVerdictToolFailure',
         'PromptProvenanceRegistry',
         'RecordAgentPromptProvenance',
         'RecordToolResultProvenance',
