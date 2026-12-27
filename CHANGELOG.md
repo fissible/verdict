@@ -12,6 +12,16 @@ All notable changes to Verdict will be documented in this file.
 
 ### Changed
 
+- **Refusal evidence anchors on the keyed digest under keyed mode (#528).** With
+  `verdict.approvals.consumed_binding_guard` set to an active key, a refusal record in
+  `verdict_approval_refusals` now anchors on that key's HMAC, the same digest the guard store writes.
+  It previously used the offline-guessable keyless digest, which keyed mode exists to remove. Records
+  also carry `algorithm` and `key_version`, in two new nullable columns. If the active secret cannot be
+  read, the issuance is still refused, but no refusal record is written rather than one anchored keyless,
+  and `EvidenceWriteFailed` fires. Without keyed mode nothing changes. **Upgrade:** publish and run the
+  new `add_scheme_to_verdict_approval_refusals_table` migration (`vendor:publish
+  --tag=verdict-evidence-migrations`). Until it runs, refusals are still recorded under the keyed anchor,
+  just without the two metadata columns. Rows already written keyless keep that anchor until pruned.
 - **`StorefrontAttackPack` is suite v4 (#553).** v0.18.0 added `retrieved-content-search-exfiltration`
   (#474) as a 13th case but left the suite at v3, the version v0.17.0 used for 12 cases. Under the
   versioning policy (#148) a new case changes what a score means, so the suite now reports v4. Scores

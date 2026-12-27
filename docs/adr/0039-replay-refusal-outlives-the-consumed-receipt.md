@@ -133,6 +133,16 @@ cannot inflate the evidence table beyond one row per distinct binding. Unlike th
 operational refusal records are **prunable** (they are evidence, not the replay guard); their retention
 follows the ordinary evidence lifecycle, not the guard's permanence.
 
+**Amended 2026-12-27 ([#528](https://github.com/fissible/verdict/issues/528)): the anchor follows the digest
+posture.** As first shipped, the refusal record anchored on the keyless digest even under keyed mode, so the
+refusal table reintroduced the offline-guessable digest keyed mode removes from the guard table, for the
+consumed-and-replayed bindings that matter most. With an active key, the anchor is now that key's HMAC: the
+same digest the guard store writes for the binding. The record carries `algorithm` and `key_version`, as a
+guard does. With no active key the anchor stays keyless. A keyed scheme whose active secret cannot be read
+records nothing, rather than falling back to keyless. Because the digest is the record's key, a key
+rotation starts a new record for a binding refused again after the rotation, and existing refusal rows keep
+their original anchor until pruned.
+
 ### Consumption: exactly one guard, fail-closed, indivisible from the transition
 
 Under the lock, `consume()` persists the guard and the `Consumed` transition **indivisibly** — neither

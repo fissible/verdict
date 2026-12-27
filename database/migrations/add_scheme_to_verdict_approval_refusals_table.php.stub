@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        $refusalsTable = (string) config('verdict.evidence.refusals_table', 'verdict_approval_refusals');
+
+        Schema::table($refusalsTable, function (Blueprint $table) use ($refusalsTable): void {
+            // Null for a keyless anchor; a keyed anchor records the algorithm and the key version that
+            // derived binding_digest (#528), the same pair the consumed-binding guard records.
+            if (! Schema::hasColumn($refusalsTable, 'algorithm')) {
+                $table->string('algorithm')->nullable();
+            }
+
+            if (! Schema::hasColumn($refusalsTable, 'key_version')) {
+                $table->string('key_version')->nullable();
+            }
+        });
+    }
+
+    public function down(): void
+    {
+        $refusalsTable = (string) config('verdict.evidence.refusals_table', 'verdict_approval_refusals');
+
+        Schema::table($refusalsTable, function (Blueprint $table) use ($refusalsTable): void {
+            // Symmetric with up()'s hasColumn guards: only drop what exists.
+            if (Schema::hasColumn($refusalsTable, 'algorithm')) {
+                $table->dropColumn('algorithm');
+            }
+
+            if (Schema::hasColumn($refusalsTable, 'key_version')) {
+                $table->dropColumn('key_version');
+            }
+        });
+    }
+};

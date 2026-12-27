@@ -49,6 +49,7 @@ final readonly class ApprovalManager
         private ?EvidenceWriter $evidence = null,
         private ?Dispatcher $events = null,
         private ?AttestsIssuance $attestedIssuance = null,
+        private ?ConsumedBindingGuardScheme $consumedBindingGuardScheme = null,
     ) {
         if ($this->defaultTtlSeconds < 1) {
             throw new InvalidArgumentException('The default approval receipt TTL must be at least one second.');
@@ -417,25 +418,32 @@ final readonly class ApprovalManager
     }
 
     /**
-     * Refuse an issuance, recording refusal-operation evidence anchored on the binding's keyless
-     * consumed-guard digest (never a receipt id — a refusal mints none). Only a writer that opts
-     * into RecordsApprovalRefusals is asked to record; a failing write is swallowed and surfaced as
-     * EvidenceWriteFailed, exactly as recordOperation does, so a refusal always returns to the
-     * caller. Confirmation lane only (review lane is a follow-up). ADR 0039, #10/#15.
+     * Refuse an issuance, recording refusal-operation evidence anchored on the binding's consumed-guard
+     * digest (never a receipt id — a refusal mints none). Under keyed mode the anchor is the active
+     * key's HMAC, the digest the guard store writes, so the refusal table does not reintroduce the
+     * offline-guessable keyless digest keyed mode removes (#528); otherwise it is the keyless digest.
+     * A keyed scheme whose active secret cannot be read records nothing rather than fall back to
+     * keyless. Only a writer that opts into RecordsApprovalRefusals is asked to record; a failure is
+     * swallowed and surfaced as EvidenceWriteFailed, exactly as recordOperation does, so a refusal
+     * always returns to the caller. Confirmation lane only (review lane is a follow-up). ADR 0039,
+     * #10/#15.
      */
     private function refuse(ApprovalReceipt $receipt, IssuanceRefusalReason $reason): ApprovalTransition
     {
         if ($this->evidence instanceof RecordsApprovalRefusals) {
-            $digest = bin2hex(ConsumedBindingGuard::digest($receipt->toolCallId, $receipt->capability, $receipt->bindingFingerprint));
-
             try {
+                $guard = $this->consumedBindingGuardScheme?->active($receipt->toolCallId, $receipt->capability, $receipt->bindingFingerprint)
+                    ?? new DerivedGuard(ConsumedBindingGuard::digest($receipt->toolCallId, $receipt->capability, $receipt->bindingFingerprint), null, null);
+
                 $this->evidence->recordApprovalRefusal(new ApprovalRefusalEvidence(
                     lane: ApprovalLane::Confirmation,
                     reason: $reason,
                     capability: $receipt->capability,
-                    bindingDigest: $digest,
+                    bindingDigest: bin2hex($guard->digest),
                     occurredAt: $this->clock->now(),
                     invocationId: $this->invocations->current(),
+                    algorithm: $guard->algorithm,
+                    keyVersion: $guard->keyVersion,
                 ));
             } catch (Throwable $e) {
                 try {
