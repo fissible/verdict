@@ -4,12 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    labels:
-      - dependencies
+    labels: []
 
   - package-ecosystem: composer
     directory: /
     schedule:
       interval: weekly
-    labels:
-      - dependencies
+    labels: []
