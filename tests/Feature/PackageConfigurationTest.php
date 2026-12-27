@@ -30,7 +30,7 @@ it('publishes the durable approval receipt migration', function (): void {
         'verdict-migrations',
     );
 
-    expect($migrations)->toHaveCount(28)
+    expect($migrations)->toHaveCount(29)
         ->and(array_keys($migrations))->each->toEndWith('.php.stub')
         ->and(array_values($migrations))->each->toEndWith('.php');
 });
@@ -41,7 +41,7 @@ it('publishes the durable evidence migration independently', function (): void {
         'verdict-evidence-migrations',
     );
 
-    expect($migrations)->toHaveCount(15)
+    expect($migrations)->toHaveCount(16)
         ->and(collect(array_keys($migrations))->contains(fn (string $k): bool => str_ends_with($k, 'add_review_outcome_to_verdict_evidence_table.php.stub')))->toBeTrue()
         ->and(collect(array_values($migrations))->contains(fn (string $v): bool => str_ends_with($v, 'add_review_outcome_to_verdict_evidence_table.php')))->toBeTrue()
         // #466: published alongside the create migration it was wrongly folded into, so an install
@@ -57,6 +57,10 @@ it('publishes the durable evidence migration independently', function (): void {
         // so a wrong-length list cannot pass on the count alone.
         ->and(collect(array_keys($migrations))->contains(fn (string $k): bool => str_ends_with($k, 'create_verdict_approval_refusals_table.php.stub')))->toBeTrue()
         ->and(collect(array_values($migrations))->contains(fn (string $v): bool => str_ends_with($v, 'create_verdict_approval_refusals_table.php')))->toBeTrue()
+        // #528: the refusal table's guard-scheme columns arrive in an add_* stub (the create stub is frozen),
+        // published after the create migration it alters — asserted by name, not only by count.
+        ->and(collect(array_keys($migrations))->contains(fn (string $k): bool => str_ends_with($k, 'add_scheme_to_verdict_approval_refusals_table.php.stub')))->toBeTrue()
+        ->and(collect(array_values($migrations))->contains(fn (string $v): bool => str_ends_with($v, '2026_12_27_000024_add_scheme_to_verdict_approval_refusals_table.php')))->toBeTrue()
         ->and(array_keys($migrations)[0])->toEndWith('create_verdict_evidence_table.php.stub')
         ->and(array_keys($migrations)[1])->toEndWith('add_provenance_to_verdict_evidence_table.php.stub')
         ->and(array_keys($migrations)[2])->toEndWith('add_invocation_id_to_verdict_evidence_table.php.stub')

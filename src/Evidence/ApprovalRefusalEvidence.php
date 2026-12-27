@@ -23,9 +23,17 @@ final readonly class ApprovalRefusalEvidence implements JsonSerializable
         public string $bindingDigest,
         public DateTimeImmutable $occurredAt,
         public ?string $invocationId,
+        // The guard scheme that derived $bindingDigest (#528): null and null for the keyless digest, else
+        // the keyed algorithm and the key version, exactly as the consumed-binding guard records them.
+        public ?string $algorithm = null,
+        public ?string $keyVersion = null,
     ) {
         if (preg_match('/^[0-9a-f]{64}$/', $this->bindingDigest) !== 1) {
             throw new InvalidArgumentException('An approval refusal binding digest must be a lowercase SHA-256 hex digest.');
+        }
+
+        if (($this->algorithm === null) !== ($this->keyVersion === null)) {
+            throw new InvalidArgumentException('An approval refusal records its digest algorithm and key version together, or neither.');
         }
     }
 
@@ -37,6 +45,8 @@ final readonly class ApprovalRefusalEvidence implements JsonSerializable
             'reason' => $this->reason->value,
             'capability' => $this->capability,
             'binding_digest' => $this->bindingDigest,
+            'algorithm' => $this->algorithm,
+            'key_version' => $this->keyVersion,
             'invocation_id' => $this->invocationId,
             'occurred_at' => $this->occurredAt->format(DATE_ATOM),
         ];

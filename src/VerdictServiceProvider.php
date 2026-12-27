@@ -248,6 +248,7 @@ final class VerdictServiceProvider extends ServiceProvider
                 evidence: $app->make(EvidenceWriter::class),
                 events: $app->make(Dispatcher::class),
                 attestedIssuance: $app->make(AttestedIssuanceResolver::class)->resolve(),
+                consumedBindingGuardScheme: $this->consumedBindingGuardScheme(),
             );
         });
 
@@ -869,6 +870,7 @@ final class VerdictServiceProvider extends ServiceProvider
             __DIR__.'/../database/migrations/create_verdict_approval_operations_table.php.stub' => database_path('migrations/2026_08_31_000020_create_verdict_approval_operations_table.php'),
             __DIR__.'/../database/migrations/add_review_request_fingerprint_to_verdict_evidence_table.php.stub' => database_path('migrations/2026_09_02_000021_add_review_request_fingerprint_to_verdict_evidence_table.php'),
             __DIR__.'/../database/migrations/create_verdict_approval_refusals_table.php.stub' => database_path('migrations/2026_09_27_000022_create_verdict_approval_refusals_table.php'),
+            __DIR__.'/../database/migrations/add_scheme_to_verdict_approval_refusals_table.php.stub' => database_path('migrations/2026_12_27_000024_add_scheme_to_verdict_approval_refusals_table.php'),
         ];
         $rateLimitMigration = [
             __DIR__.'/../database/migrations/create_verdict_rate_limit_buckets_table.php.stub' => database_path('migrations/2026_08_01_000002_create_verdict_rate_limit_buckets_table.php'),

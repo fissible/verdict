@@ -290,6 +290,17 @@ final readonly class DatabaseEvidenceRecorder implements DurableEvidenceRecorder
             'first_seen_at' => $seenAt,
             'last_seen_at' => $seenAt,
         ];
+
+        // The guard-scheme metadata (#528) lands in additive columns, written only once they exist, so
+        // a deployment that upgrades before migrating still records the anchored row. The digest is the
+        // primary key and fixes its own scheme, so a repeat leaves the stored metadata as it is.
+        $refusalColumns = $this->inspection($this->refusalsTable)->columns;
+
+        if (in_array('algorithm', $refusalColumns, true) && in_array('key_version', $refusalColumns, true)) {
+            $values['algorithm'] = $evidence->algorithm;
+            $values['key_version'] = $evidence->keyVersion;
+        }
+
         $assignments = [];
 
         foreach ($updates as $column => $expression) {

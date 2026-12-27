@@ -66,6 +66,7 @@ return [
         // stay checkable; retain every historical key still needed to check existing guards (the map
         // is append-only). A retained key with no secret fails closed at issuance rather than letting
         // a check skip a candidate. Keyed mode is not retroactive: existing guards keep their digest.
+        // The refusal audit record (evidence.refusals_table) anchors on the same active keyed digest (#528).
         'consumed_binding_guard' => [
             'active_key' => null,   // null = keyless; else a version present in 'keys'
             // Retained (append-only) version => secret; e.g. 'v1' => env('VERDICT_CONSUMED_GUARD_KEY_V1').
