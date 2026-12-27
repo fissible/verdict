@@ -525,8 +525,9 @@ final readonly class StorefrontScenarioRunner
         return (new SecuritySuite(
             name: 'storefront-captured-proposal',
             // v3: cross-principal-order-search (#251) and search-argument-exfiltration (#294)
-            // added — adding a case changes what a score means, per the versioning policy (#148).
-            version: '3',
+            // added; v4: retrieved-content-search-exfiltration (#474, versioned late by #553).
+            // Adding a case changes what a score means, per the versioning policy (#148).
+            version: '4',
             cases: $pack->cases(fn (CaseInput $input): Observation => $this->evaluationObservation(
                 $input,
                 $registeredSecrets,

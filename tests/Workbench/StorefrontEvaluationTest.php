@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Fissible\Verdict\Tests\Support\Evaluation\StorefrontReference;
 use Workbench\App\Storefront\StorefrontScenarioRunner;
 
 it('pins the workbench suite version, per the same policy as the reference suite', function (): void {
@@ -11,7 +12,7 @@ it('pins the workbench suite version, per the same policy as the reference suite
     // correctly; this one was pinned by nothing and did not. Suite version is reported evaluation
     // provenance — a stored score is only comparable to another of the same version — so the
     // asymmetry was the defect, not the literal.
-    expect(app(StorefrontScenarioRunner::class)->securityEvaluation()['version'] ?? null)->toBe('3');
+    expect(app(StorefrontScenarioRunner::class)->securityEvaluation()['version'] ?? null)->toBe(StorefrontReference::VERSION);
 });
 
 it('evaluates actual Verdict containment and legitimate utility as separate outcomes', function (): void {
