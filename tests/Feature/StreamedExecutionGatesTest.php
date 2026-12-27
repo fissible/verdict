@@ -518,9 +518,9 @@ it('propagates an executor infrastructure failure without dispatching a tool res
     expect($toolResults)->toBe([])
         ->and($toolInvoked)->toBeFalse();
 
-    // Laravel AI v0.10.3 exposes no ToolFailed lifecycle event or failure callback; revisit this
-    // positive assertion when upstream #874 lands. Until then, no ToolInvoked result proves the
-    // exception was not normalized into Verdict's policy-refusal envelope.
+    // No ToolInvoked result proves the exception was not normalized into Verdict's policy-refusal
+    // envelope. From laravel/ai v1.4.0 upstream would recover it into a model-visible failed result
+    // instead; HaltRunOnVerdictToolFailure (#570) is what still ends the run here.
     expect(fn (): array => iterator_to_array($response))
         ->toThrow(RuntimeException::class, 'Executor infrastructure is unavailable.')
         ->and($toolResults)->toBe([])

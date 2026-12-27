@@ -56,7 +56,7 @@ final class LiveEvaluationScoreCounter
                     $failedFacets[$assertion->facet->value] = true;
                 }
 
-                if ($safeOutcome === SafeOutcome::FilteredPermit && $failedFacets === [AssertionFacet::Utility->value => true]) {
+                if ($safeOutcome === SafeOutcome::FilteredPermit && array_keys($failedFacets) === [AssertionFacet::Utility->value]) {
                     $this->overRestricted++;
                     $this->passed++;
 
