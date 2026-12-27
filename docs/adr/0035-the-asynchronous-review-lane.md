@@ -94,8 +94,9 @@ execution.
 
 Review reads share ADR 0031's discipline, exposed through a `ReviewStatusReader` over the review store —
 DTO-returning (`ReviewStatusView`: request id, capability, status, reason, summary fingerprint, `createdAt`,
-`expiresAt`, `resolvedBy`/`resolvedAt`, `approvalContext`), observational, enumeration **scoped or refused**
+`expiresAt`, `resolvedBy`/`resolvedAt`, `approvalContext`, `provenance`), observational, enumeration **scoped or refused**
 (`pendingWithin(non-empty scope)`), poll-consistent, expiry computed and never reported.
+The `provenance` field exposes the released ADR 0026 disclosure captured at issuance, null when uncaptured (#469).
 
 This **refines ADR 0031 §6**, which reserved review reads for "this same contract." ADR 0035 realizes that
 as the same *discipline* through a **separate** typed reader rather than a widening of `ApprovalStatusReader`:

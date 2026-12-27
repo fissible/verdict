@@ -83,8 +83,10 @@ it('projects every field of a request onto its status view, exposing only the su
 });
 
 it('exposes exactly the ADR §4 field set and nothing more — the DTO shape is the privacy contract', function (): void {
-    // A view that also surfaced the summary CONTENT, bindingFingerprint, provenance, or consumedAt would
-    // leak beyond what an observer is entitled to. The public property set IS the observable contract.
+    // A view that also surfaced the summary CONTENT, bindingFingerprint, or consumedAt would leak beyond
+    // what an observer is entitled to. The public property set IS the observable contract. Provenance is
+    // in it since #469, as the released ADR 0026 disclosure (states, source descriptors, counts — never
+    // content): review is asynchronous, so the reader is the reviewer's only surface for it.
     $names = array_map(
         static fn (ReflectionProperty $p): string => $p->getName(),
         (new ReflectionClass(ReviewStatusView::class))->getProperties(ReflectionProperty::IS_PUBLIC),
@@ -96,6 +98,7 @@ it('exposes exactly the ADR §4 field set and nothing more — the DTO shape is 
         'capability',
         'createdAt',
         'expiresAt',
+        'provenance',
         'reason',
         'requestId',
         'resolvedAt',

@@ -305,6 +305,7 @@ final class VerdictServiceProvider extends ServiceProvider
                 events: $app->make(Dispatcher::class),
                 summaries: $app->make(ApproverSummaryMaterializer::class),
                 attestedIssuance: $app->make(AttestedIssuanceResolver::class)->resolve(),
+                approverProvenance: $app->make(ApproverProvenanceRelease::class),
             );
         });
 

@@ -7,9 +7,11 @@ namespace Fissible\Verdict\Reviews;
 use Closure;
 use DateInterval;
 use Fissible\Verdict\Actions\InvocationContext;
+use Fissible\Verdict\Approvals\ApproverProvenanceRelease;
 use Fissible\Verdict\Approvals\ApproverSummaryMaterializer;
 use Fissible\Verdict\Approvals\ApproverSummaryRelease;
 use Fissible\Verdict\Approvals\IssuanceRefusalReason;
+use Fissible\Verdict\Approvals\ProposalAnchor;
 use Fissible\Verdict\Capabilities\Capability;
 use Fissible\Verdict\Contracts\AttestsIssuance;
 use Fissible\Verdict\Contracts\Clock;
@@ -44,6 +46,7 @@ final readonly class ReviewManager
         private ?Dispatcher $events = null,
         private ?ApproverSummaryMaterializer $summaries = null,
         private ?AttestsIssuance $attestedIssuance = null,
+        private ?ApproverProvenanceRelease $approverProvenance = null,
     ) {
         if ($this->defaultTtlSeconds < 1) {
             throw new InvalidArgumentException('The default review request TTL must be at least one second.');
@@ -78,7 +81,10 @@ final readonly class ReviewManager
             createdAt: $now,
             expiresAt: $now->add(new DateInterval("PT{$ttl}S")),
             reason: $evaluation->decision->reason,
-            provenance: null,
+            provenance: $this->approverProvenance?->disclose(
+                $this->invocations?->current(),
+                ProposalAnchor::for($evaluation->envelope->proposal->arguments),
+            ),
             approverSummary: $summary,
         );
 

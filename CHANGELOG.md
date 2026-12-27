@@ -4,6 +4,12 @@ All notable changes to Verdict will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Review requests capture the released provenance disclosure at issuance (#469).** They previously
+  always stored null. `ReviewStatusView` exposes the captured disclosure as a trailing optional
+  `provenance` property.
+
 ### Changed
 
 - **`StorefrontAttackPack` is suite v4 (#553).** v0.18.0 added `retrieved-content-search-exfiltration`
