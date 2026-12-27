@@ -890,17 +890,25 @@ the weekly concurrency matrix on main had been red from 2026-11-16 without anyon
 is the floor: 1.4.0's `AgentTool` still turned a sub-agent's failure into model-visible text without firing
 an event. Both issues were moved here from v0.19.0 when the patch was cut.
 
-## v0.19.0 — Deferred from v0.18.0
+## v0.19.0 — Deferred from v0.18.0, plus the v0.18.0 review follow-ups
 
-Four items re-milestoned from v0.18.0 — consciously deferred (none a correctness defect in shipped code),
-so v0.18.0 could tag with the hardening arc complete:
+Re-scoped 2026-12-27. Four items were re-milestoned from v0.18.0, none of them a correctness defect in
+shipped code, and the DeepSeek v0.18.0 review added #552 and #553. Two of the deferred four have since
+left the milestone; see below.
 
-| Issue | Effort | Why deferred |
+| Issue | Effort | Status |
 |---|---|---|
-| [#475](https://github.com/fissible/verdict/issues/475) Semantic / rate-abuse attack case | S–M | **Blocked on a framework primitive** — the pack needs a sequence/throttle assertion that does not yet exist; design-first, not a copy of the #474 pattern. |
-| [#469](https://github.com/fissible/verdict/issues/469) `ReviewStatusView` provenance projection | S + S | A reviewer-surface feature (ADR 0026 states), not a correctness defect; carried from v0.17.0. |
-| [#497](https://github.com/fissible/verdict/issues/497) Two-phase release so the compat matrix gates the tagged commit | ~M | Release tooling; does not block a correctness release. |
-| [#528](https://github.com/fissible/verdict/issues/528) Refusal evidence anchors on a keyless digest even under keyed mode | ~M | The tradeoff is opt-in, prunable, and documented in `docs/limitations.md`; a refinement (re-anchor on the active keyed HMAC), not a regression. |
+| [#552](https://github.com/fissible/verdict/issues/552) `AttestsIssuance` idempotency stated; retry tests on the real recorder | S | ✅ PR #577 |
+| [#553](https://github.com/fissible/verdict/issues/553) Suite/case version decision for the v0.18.0 attack-pack additions | S | ✅ PR #578: Storefront suite v4, case stays v1, case-set pin test |
+| [#469](https://github.com/fissible/verdict/issues/469) `ReviewStatusView` provenance projection | S + S | ✅ PR #579. Review requests had never captured provenance (issuance stored null); both halves fixed |
+| [#528](https://github.com/fissible/verdict/issues/528) Refusal evidence anchors on a keyless digest even under keyed mode | ~M | Building: re-anchor on the active keyed digest when a scheme is configured |
+
+**Removed from v0.19.0 on 2026-12-27:**
+- **#497** (two-phase release): it changes the release procedure the maintainer runs, and it needs
+  admin-only settings. Nothing here depends on it.
+- **#475** (rate-abuse attack case): it is blocked on a framework building block, now filed as #580.
+
+Both are recorded under *Deliberately unscheduled* below.
 
 **#475's scope was corrected in triage, and the correction is load-bearing.** The issue's example —
 "repeated small refunds under a cap" — implies summing amounts. The shipped limiter does not: a
@@ -909,10 +917,6 @@ no amount summation anywhere in `src/RateLimits/`. An attack case written agains
 therefore specify a *new* mechanism rather than exercise the shipped one — and that mechanism is #259's,
 which is deliberately unscheduled pending a real adopter. The case drives a count/window sequence
 instead. Recorded on the issue.
-
-The 🔴 cell also means missing *pack* coverage, not untested enforcement: `SemanticRateLimitTest` already
-covers the mechanism. What is absent is an abuse sequence driven through the real boundary, which is what
-makes the guarantee executable rather than asserted.
 
 ## Contributor-ready
 
@@ -997,6 +1001,18 @@ same array-comparison hazard on unreachable ids).
 - [#259](https://github.com/fissible/verdict/issues/259) — a design-first governance/cost gate (external
   budget facts at the action boundary); it becomes scheduled work when an adopter demonstrates the
   metered-tenant requirement, the same argument that holds #201. Added to this list 2026-08-25.
+- [#497](https://github.com/fissible/verdict/issues/497) — the two-phase release (an untagged release
+  PR, then a tag on the exact merged SHA once both workflows pass). It changes the procedure the
+  maintainer runs and needs admin-only settings: required checks, and limits on who can create `v*` tags.
+  It becomes scheduled work when the maintainer decides to adopt it. Until then, RELEASES.md criterion 3
+  must not be claimed for the release commit. Removed from v0.19.0 2026-12-27.
+- [#580](https://github.com/fissible/verdict/issues/580) — the per-capability call-sequence assertion and
+  the repetition input a pack case needs to pin a rate-limit boundary. It is framework work, and the
+  prerequisite for #475. Filed 2026-12-27; it becomes scheduled work when the next evaluation-focused
+  milestone is cut.
+- [#475](https://github.com/fissible/verdict/issues/475) — the rate-abuse attack case. It is blocked on
+  #580 and is scheduled with it, or right after it. Removed from v0.19.0 2026-12-27, having slipped from
+  v0.18.0 and then v0.19.0 on the same missing primitive.
 - [#476](https://github.com/fissible/verdict/issues/476) — a design round to make value provenance
   (taint from untrusted tool output) an authorization input for argument predicates. It activates when
   #474 or an adopter supplies a reproducible supported-integration scenario, with a benign counterpart,
