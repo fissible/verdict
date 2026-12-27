@@ -12,6 +12,13 @@ All notable changes to Verdict will be documented in this file.
   context and let the model retry a call that may already have executed. Verdict now rethrows from a
   `ToolFailed` listener, so the run ends with the original exception and the model never sees it. This
   holds through sub-agents. Tools that are not Verdict's keep upstream's recovery.
+- **The in-memory and database receipt stores name the same prior receipt for a changed proposal
+  (#558).** `InMemoryApprovalReceiptStore` compared `createdAt` at sub-second precision when picking the
+  prior open receipt behind `ApprovalProposalChangedUnderOpenReceipt`, while the database store compares
+  whole seconds (the column's precision) with a byte-order id tiebreak. Two receipts minted in the same
+  second could therefore be resolved differently by the two stores. The in-memory store now compares at
+  whole-second precision with the same tiebreak, as its `lookupForToolCall` already did. A disambiguation
+  hint, not a bypass.
 
 ### Changed
 
