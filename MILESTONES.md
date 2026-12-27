@@ -875,6 +875,21 @@ surfaced a set of edge-case correctness defects, each fixed under a fresh codex 
 
 Once #544 merges the milestone is clean and v0.18.0 is ready to tag.
 
+## v0.18.1 — laravel/ai tool-failure recovery patch
+
+**Shipped 2026-12-27.** An out-of-band patch, cut from main between v0.18.0 and v0.19.0.
+
+| Issue | What | PR |
+|---|---|---|
+| [#570](https://github.com/fissible/verdict/issues/570) | A failing Verdict tool ends the run under laravel/ai ≥1.4 tool-failure recovery (#1191), at any depth; floor raised to `laravel/ai: ^1.4.1` | #571 |
+| [#558](https://github.com/fissible/verdict/issues/558) | In-memory changed-proposal comparator compares `createdAt` at whole-second precision, matching the database store | #561 |
+
+**Why a patch, not v0.19.0.** laravel/ai 1.4.0 (2026-11-10) put the raw exception from a failing Verdict tool
+into model context and let the run continue. Adopters were already exposed because `^1.0` allowed 1.4, and
+the weekly concurrency matrix on main had been red from 2026-11-16 without anyone noticing. 1.4.1, not 1.4.0,
+is the floor: 1.4.0's `AgentTool` still turned a sub-agent's failure into model-visible text without firing
+an event. Both issues were moved here from v0.19.0 when the patch was cut.
+
 ## v0.19.0 — Deferred from v0.18.0
 
 Four items re-milestoned from v0.18.0 — consciously deferred (none a correctness defect in shipped code),
@@ -886,7 +901,6 @@ so v0.18.0 could tag with the hardening arc complete:
 | [#469](https://github.com/fissible/verdict/issues/469) `ReviewStatusView` provenance projection | S + S | A reviewer-surface feature (ADR 0026 states), not a correctness defect; carried from v0.17.0. |
 | [#497](https://github.com/fissible/verdict/issues/497) Two-phase release so the compat matrix gates the tagged commit | ~M | Release tooling; does not block a correctness release. |
 | [#528](https://github.com/fissible/verdict/issues/528) Refusal evidence anchors on a keyless digest even under keyed mode | ~M | The tradeoff is opt-in, prunable, and documented in `docs/limitations.md`; a refinement (re-anchor on the active keyed HMAC), not a regression. |
-| [#570](https://github.com/fissible/verdict/issues/570) End the run when a Verdict tool fails under laravel/ai ≥1.4 tool-failure recovery | S | **Not deferred — added 2026-12-18.** laravel/ai #1191 (v1.4.0) recovers tool exceptions into model-visible results; a correctness/disclosure fix for adopters on 1.4+, and a v0.18.1 patch candidate. |
 
 **#475's scope was corrected in triage, and the correction is load-bearing.** The issue's example —
 "repeated small refunds under a cap" — implies summing amounts. The shipped limiter does not: a
