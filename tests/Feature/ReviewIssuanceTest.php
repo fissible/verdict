@@ -22,8 +22,9 @@ use Fissible\Verdict\Tests\Support\FrozenClock;
 // fingerprint()'s form: capability, execution-target policy, arguments, application binding, and
 // approval_context), so the later gate's validate/consume (§5) match this issuance. It mirrors
 // ApprovalManager::issue(): a capability with no application binding cannot be fingerprinted → InvalidState.
-// It is fail-closed on the disposition — only a RequireReview evaluation mints review state. Provenance and
-// the #306 approver summary are materialized in later slices (#201/#306); this slice records neither.
+// It is fail-closed on the disposition — only a RequireReview evaluation mints review state. The #306 approver
+// summary and the released provenance disclosure (#469) are covered in ReviewApproverSummaryTest and
+// ReviewProvenanceTest; this file's direct-built manager wires neither.
 // Issuance is idempotent per binding — the store returns the existing request rather than a duplicate.
 
 /**
