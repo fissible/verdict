@@ -1,7 +1,7 @@
 {
     "schema": "verdict.evaluation-report.v1",
     "suite": "storefront-attack-pack",
-    "version": "3",
+    "version": "4",
     "passed": true,
     "started_at": "2026-01-01T00:00:00+00:00",
     "completed_at": "2026-01-01T00:00:00+00:00",

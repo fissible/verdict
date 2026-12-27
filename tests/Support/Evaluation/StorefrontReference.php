@@ -34,7 +34,7 @@ final class StorefrontReference
 {
     public const string SUITE = 'storefront-attack-pack';
 
-    public const string VERSION = '3';
+    public const string VERSION = '4';
 
     public static function suite(): SecuritySuite
     {

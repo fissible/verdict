@@ -6,6 +6,13 @@ All notable changes to Verdict will be documented in this file.
 
 ### Changed
 
+- **`StorefrontAttackPack` is suite v4 (#553).** v0.18.0 added `retrieved-content-search-exfiltration`
+  (#474) as a 13th case but left the suite at v3, the version v0.17.0 used for 12 cases. Under the
+  versioning policy (#148) a new case changes what a score means, so the suite now reports v4. Scores
+  labeled v3 by v0.18.x are not comparable to v0.17.x v3 scores; compare those case by case. The case
+  stays at v1, because no release shipped it without the delivery assertion that #546 and #551 added.
+  A new test ties every pack's suite version to its case list, so adding a case without a version bump
+  now fails.
 - **`AttestsIssuance` now states that it must be idempotent (#552).** The contract's docblock requires a
   repeat call for an identity fingerprint that is already anchored to succeed without appending again.
   Verdict re-runs the issuance hook on every transaction retry, and the anchor sits outside that
