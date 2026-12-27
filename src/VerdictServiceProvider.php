@@ -72,6 +72,7 @@ use Fissible\Verdict\ExecutionClaims\DatabaseExecutionClaimStore;
 use Fissible\Verdict\ExecutionClaims\ExecutionClaimManager;
 use Fissible\Verdict\Intents\ActionIntentManager;
 use Fissible\Verdict\Intents\DatabaseActionIntentStore;
+use Fissible\Verdict\LaravelAi\HaltRunOnVerdictToolFailure;
 use Fissible\Verdict\LaravelAi\PromptProvenanceRegistry;
 use Fissible\Verdict\LaravelAi\RecordAgentPromptProvenance;
 use Fissible\Verdict\LaravelAi\RecordToolResultProvenance;
@@ -92,6 +93,7 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Ai\Events\PromptingAgent;
 use Laravel\Ai\Events\StreamingAgent;
+use Laravel\Ai\Events\ToolFailed;
 use Laravel\Ai\Events\ToolInvoked;
 use LogicException;
 use ReflectionClass;
@@ -101,6 +103,10 @@ final class VerdictServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/verdict.php', 'verdict');
+
+        // A singleton so one instance sees every level of a nested run; it captures nothing, and
+        // its WeakMap keeps no exception alive past the run that threw it.
+        $this->app->singleton(HaltRunOnVerdictToolFailure::class);
 
         // Bound `scoped`, not `singleton`, and the distinction is load-bearing: this closure
         // resolves EvidenceRecorder and holds the result. A singleton would outlive a recorder an
@@ -793,6 +799,7 @@ final class VerdictServiceProvider extends ServiceProvider
         $events->listen(PromptingAgent::class, RecordAgentPromptProvenance::class);
         $events->listen(StreamingAgent::class, RecordAgentPromptProvenance::class);
         $events->listen(ToolInvoked::class, RecordToolResultProvenance::class);
+        $events->listen(ToolFailed::class, HaltRunOnVerdictToolFailure::class);
 
         // Deferred to booted() so that application providers have registered their release policies
         // first — this asks whether an approver route exists, and at boot() time it would not yet.
